@@ -1,30 +1,16 @@
-name: Deploy AFTER
-on:
-  push:
-    branches: [main]
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: pages
-  cancel-in-progress: true
-jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
       - name: Unzip site
         run: |
-          mkdir -p site
-          python3 -m zipfile -e AFTER-mobile-gh.zip site
+          python3 - <<'PY'
+          import zipfile, pathlib
+          with zipfile.ZipFile('AFTER-mobile-gh.zip') as z:
+              for info in z.infolist():
+                  name = info.filename.replace('\\', '/')
+                  if name.endswith('/'):
+                      continue
+                  target = pathlib.Path('site') / name
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  with z.open(info) as src, open(target, 'wb') as dst:
+                      dst.write(src.read())
+          PY
           test -f site/after.html
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          test -f site/assets/cg/load-2.jpg
