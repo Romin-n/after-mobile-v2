@@ -20,7 +20,8 @@ jobs:
       - name: Unzip site
         run: |
           mkdir -p site
-          unzip -o AFTER-mobile-gh.zip -d site
+          python3 -m zipfile -e AFTER-mobile-gh.zip site
+          test -f site/after.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
